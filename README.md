@@ -84,21 +84,21 @@ jobs:
           --health-interval 5s
           --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
-      - uses: sqlc-dev/setup-sqlc@v4
+      - uses: sqlc-dev/setup-sqlc@v5
         with:
-          sqlc-version: "1.29.0"
-      - uses: dangkhoa2712/querycompat@main
+          sqlc-version: "1.32.0"
+      - uses: dangkhoa2712/querycompat@v0.1.0
         with:
           database-url: postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable
 ```
 
-Findings appear as annotations on the query files of the pull request.
+Findings appear as annotations on the query files of the pull request. The action builds querycompat from source, so the job needs Go (`actions/setup-go`) and sqlc on its `PATH`.
 
 `fetch-depth: 0` is needed so the base branch is available. On `pull_request` events GitHub checks out the merge of your branch into the base, so migrations that landed on the base after you branched are included.
 

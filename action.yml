@@ -23,10 +23,6 @@ inputs:
     description: Lowest severity that fails the job, error or warning.
     required: false
     default: error
-  version:
-    description: querycompat version to install, for example v0.1.0.
-    required: false
-    default: latest
 runs:
   using: composite
   steps:
@@ -37,10 +33,13 @@ runs:
         QC_DIR: ${{ inputs.dir }}
         QC_CONFIG: ${{ inputs.config }}
         QC_FAIL_ON: ${{ inputs.fail-on }}
-        QC_VERSION: ${{ inputs.version }}
+        QC_ACTION_PATH: ${{ github.action_path }}
       run: |
         set -euo pipefail
-        go install "github.com/dangkhoa2712/querycompat/cmd/querycompat@${QC_VERSION}"
+        # Build the version this action is pinned to. GOTOOLCHAIN=auto lets an
+        # older Go fetch the toolchain that go.mod asks for.
+        bin="${RUNNER_TEMP}/querycompat-bin/querycompat"
+        GOTOOLCHAIN=auto go -C "${QC_ACTION_PATH}" build -buildvcs=false -o "${bin}" ./cmd/querycompat
         base="${QC_BASE}"
         if [ -z "${base}" ]; then
           base="origin/${GITHUB_BASE_REF:-main}"
@@ -49,4 +48,4 @@ runs:
         if [ -n "${QC_CONFIG}" ]; then
           args+=(--config "${QC_CONFIG}")
         fi
-        "$(go env GOPATH)/bin/querycompat" "${args[@]}"
+        "${bin}" "${args[@]}"
