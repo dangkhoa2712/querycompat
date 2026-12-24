@@ -32,7 +32,7 @@ It works offline against your own PostgreSQL server. No account, nothing is uplo
 ## Requirements
 
 - PostgreSQL. Other engines in your sqlc configuration are skipped.
-- sqlc configuration version 2, and the `sqlc` binary on your `PATH`. Tested with sqlc v1.29.0.
+- sqlc configuration version 2, and the `sqlc` binary on your `PATH`. Tested with sqlc v1.29.0 and v1.32.0.
 - A PostgreSQL server where querycompat may create databases. It creates two scratch databases named `querycompat_…` per changed schema and drops them when it is done.
 - Migrations as [goose](https://github.com/pressly/goose) SQL files, or a plain schema file.
 
