@@ -1,0 +1,4 @@
+/querycompat
+/dist/
+.querycompat-export/
+.querycompat-sqlc.yaml

@@ -1,0 +1,9 @@
+-- +goose Up
+ALTER TABLE users DROP COLUMN email;
+ALTER TABLE users ALTER COLUMN age TYPE integer USING age::integer;
+ALTER TABLE users ALTER COLUMN name DROP NOT NULL;
+
+-- +goose Down
+ALTER TABLE users ALTER COLUMN name SET NOT NULL;
+ALTER TABLE users ALTER COLUMN age TYPE text;
+ALTER TABLE users ADD COLUMN email text NOT NULL DEFAULT '';

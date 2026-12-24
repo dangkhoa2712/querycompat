@@ -1,0 +1,52 @@
+name: querycompat
+description: Check that the sqlc queries deployed today still work after the schema migrations of a pull request
+branding:
+  icon: database
+  color: blue
+inputs:
+  database-url:
+    description: PostgreSQL server for scratch databases. Its user must be allowed to create databases. Use a throwaway server, never production.
+    required: true
+  base:
+    description: Git revision holding the deployed code. Defaults to the pull request's base branch.
+    required: false
+    default: ""
+  dir:
+    description: Project root, the directory that holds the sqlc configuration.
+    required: false
+    default: "."
+  config:
+    description: sqlc configuration file, relative to dir. Found automatically when empty.
+    required: false
+    default: ""
+  fail-on:
+    description: Lowest severity that fails the job, error or warning.
+    required: false
+    default: error
+  version:
+    description: querycompat version to install, for example v0.1.0.
+    required: false
+    default: latest
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        QUERYCOMPAT_DATABASE_URL: ${{ inputs.database-url }}
+        QC_BASE: ${{ inputs.base }}
+        QC_DIR: ${{ inputs.dir }}
+        QC_CONFIG: ${{ inputs.config }}
+        QC_FAIL_ON: ${{ inputs.fail-on }}
+        QC_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        go install "github.com/dangkhoa2712/querycompat/cmd/querycompat@${QC_VERSION}"
+        base="${QC_BASE}"
+        if [ -z "${base}" ]; then
+          base="origin/${GITHUB_BASE_REF:-main}"
+        fi
+        args=(check --dir "${QC_DIR}" --base "${base}" --fail-on "${QC_FAIL_ON}")
+        if [ -n "${QC_CONFIG}" ]; then
+          args+=(--config "${QC_CONFIG}")
+        fi
+        "$(go env GOPATH)/bin/querycompat" "${args[@]}"
